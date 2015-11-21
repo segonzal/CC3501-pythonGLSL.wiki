@@ -206,6 +206,56 @@ Existen tres tipos de datos que se diferencian en su uso.
 * **Attributes**: Son variables que sólo puede utilizar el Vertex Shader. Para el programa principal suelen ser listas de elementos. En la tarjeta gráfica cada vértice recibe uno de estos elementos, es decir si somos el vértice `i`, recibiremos todos los atributos `i`.
 * **Varying**: Estas variables son especiales, sirven para sacar valores del Vertex Shader y enviárselos al Fragment Shader. Por ejemplo, supongamos que recibimos una posición como attribute en el VS y queremos que el FS la utilice, ¡se lo entregamos como un varying!
 
+### Vertex Shader
+
+La primera linea del shader nos indica la versión de GLSL que corresponde al código escrito. En este caso la versión 1.2.
+
+```C
+#version 120
+```
+
+Luego declaramos los argumentos de entrada y salida. Los modelos con los que trabajaremos tienen tres parámetros importantes por vértice: una posición, un color y su normal.
+
+```C
+attribute vec3 position;
+attribute vec4 color;
+attribute vec3 normal;
+```
+
+Notar que el tipo de estos elementos son vectores de 3 componentes, a excepción del color que es de 4.
+
+Luego, señalamos los argumentos de salida del vertex que serán entradas del fragment.
+
+```C
+varying vec4 myColor;
+varying vec3 myNormal;
+varying vec3 myPosition;
+```
+
+Agregamos los uniforms. En este caso no usaremos el uniform en el vertex shader. Podríamos omitirlo.
+
+```C
+uniform vec3 lightPos;
+```
+
+A continuación se encuentra el `main`. Todos los shader deben tener uno.
+En este caso particular, entregaremos al fragment los valores de los attribute directamente como varying.
+
+```C
+void main(){
+	myColor = color;
+	myNormal = normal;
+	myPosition = position;
+	gl_Position = gl_ModelViewProjectionMatrix * vec4(myPosition,1.0);
+}
+```
+
+El vértice que se dibujará finalmente en pantalla es la posición marcada con `gl_Position`. Aquí multiplicamos el vector posición con una matriz de 4x4 que aplica las transformaciones lineales (model-view) y la proyección. Estas matrices corresponden en nuestro programa principal a GL_MODELVIEW y GL_PROJECTION.
+
+De trabajar con la última versión de OpenGL o WebGL debemos pasar estas matrices, generalmente como un uniform.
+
+### Fragment Shader
+
 ## Compilando y usando Shaders
 
 ## Movimientos de cámara
