@@ -374,9 +374,41 @@ def update(self):
 
 Nuestro generador tiene nos permite saber si ha cambiado. Inicialmente `has_changed` regresará `True` permitiendo al generador actualizar las posiciones, normales y colores del modelo. Si creásemos animaciones, `has_changed` debería regresar `True` cada vez que los vértices son actualizados de posición.
 
-Dejaremos nuestro generador para el final. Ahora veremos como la vista puede dibujar el modelo.
+En Java esto podría ser una clase abstracta. Como estamos en Python enunciaremos la firma de los objetos generadores.
+
+```Python
+class Generador:
+    def __init__(self,args):
+        # ...
+        self.changed = True
+
+    def has_changed(self):
+        return self.changed
+
+    def generate(self,model):
+        # ...
+        self.changed = False
+```
+
+Dejaremos las implementaciones de nuestros generadores para el final. Ahora veremos como la vista puede dibujar el modelo.
 
 ### Dibujando el modelo
+
+Primero dejaremos una referencia al modelo en la vista. Este valor lo agregaremos al final de la configuración.
+
+```Python
+class View:
+    def __init__(self,(width,height),(fovy,near,far)):
+        # ...
+        self.model = None
+
+# en main.py
+v.model = m
+
+run = True
+while run:
+    # ...
+```
 
 ## Movimientos de cámara
 
