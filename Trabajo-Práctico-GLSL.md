@@ -352,6 +352,22 @@ Para que nuestra aplicación seleccione nuestro shader debe hacer un llamado a `
 
 El último cambio que vimos en nuestra ventana fue cuando agregamos el color de fondo Es hora de mostrar algo interesante en pantalla. Comenzaremos dibujando un triángulo.
 
+Primero dejaremos una referencia al modelo en la vista. Este valor lo agregaremos al final de la configuración.
+
+```Python
+class View:
+    def __init__(self,(width,height),(fovy,near,far)):
+        # ...
+        self.model = None
+
+# en main.py
+v.model = m
+
+run = True
+while run:
+    # ...
+```
+
 ¿Qué cosas son relevantes en el modelo? En nuestro caso sólo dibujaremos una colección de vértices que se unen para formar un triángulo. Por los shaders que escribimos sabemos que al menos necesitamos una posición, una normal y un color para cada vértice.
 
 ```Python
@@ -394,21 +410,69 @@ Dejaremos las implementaciones de nuestros generadores para el final. Ahora vere
 
 ### Dibujando el modelo
 
-Primero dejaremos una referencia al modelo en la vista. Este valor lo agregaremos al final de la configuración.
+Debemos configurar nuestra vista para que pueda acceder a las variables de los shaders. Cada `uniform` y `attribute` tiene un índice o `location`. Debemos conocer este número en nuestra aplicación para enviarle datos al shader.
 
 ```Python
-class View:
-    def __init__(self,(width,height),(fovy,near,far)):
-        # ...
-        self.model = None
-
-# en main.py
-v.model = m
-
-run = True
-while run:
-    # ...
+shader_program.uniform_location = {
+    "lightPos": glGetUniformLocation(shader_program.program, "lightPos"),
+    "lightCol": glGetUniformLocation(shader_program.program, "lightCol")
+}
 ```
+
+Guardaremos las `location` en un diccionario de python, así podremos trabajar con ellas usando el nombre de sus variables. Por ejemplo para usar `lightPos` escribimos `uniform_location["lightPos"]. La llamada a OpenGL `glGetUniformLocation` nos entrega el índice asociado al uniform.
+
+Nosotros podemos asignarle los índices a los attributes con una llamada a `glBindAttribLocation`. Podríamos establecer que siempre que hablemos de `position` el `location` asociado sea 1 y así con todos los attributes. O podemos tener un diccionario como con los uniform.
+
+```Python
+shader_program.bindAttributeLocation({
+    "position": 0,
+    "color": 1,
+    "normal": 2
+})
+```
+
+Internamente el objeto Shader guarda una referencia al diccionario, y además hace el bind de los índices.
+
+```Python
+# En Shader.py
+def bindAttributeLocation(self,locations):
+    self.attribute_location = locations
+    for loc_name in self.attribute_location:
+        glBindAttribLocation(self.program, self.attribute_location[loc_name], loc_name)
+```
+
+Las ubicaciones han sido iniciadas, al fin podremos podemos dibujar el modelo.
+Primero le daremos datos a los uniform.
+
+```Python
+# En View.py
+self.shader_program.setUniform("lightCol",LIGHT_COLOR)
+self.shader_program.setUniform("lightPos",LIGHT_POSITION)
+
+# En Shader.py
+def setUniform(self,name,value):
+    glUniform3f(self.uniform_location[name], value[0], value[1], value[2])
+```
+
+Acá podemos ver como usamos el diccionario de ubicaciones para los uniform. `glUniform3f` asigna al uniform con la ubicación señalada los tres valores siguientes que deben ser `float` (indicado por 3f).
+
+Estamos a punto de terminar la vista. Sólo necesitamos activar los attributes para dibujar el modelo.
+
+```Python
+self.shader_program.enableVAA("position")
+self.shader_program.enableVAA("color")
+self.shader_program.enableVAA("normal")
+
+glDrawArrays(GL_TRIANGLES, 0, self.model.size)
+
+self.shader_program.disableVAA("normal")
+self.shader_program.disableVAA("color")
+self.shader_program.disableVAA("position")
+```
+
+Estas funciones de `Shader.py` le entregan el location correspondiente a los métodos `glEnableVertexAttribArray` y `glDisableVertexAttribArray`. Estos métodos activan y desactivan los arreglos de datos asociados a los location, permitiendo la lectura por parte de los shader.
+
+En medio se encuentra la llamada a `glDrawArrays` el cual dibuja usando triángulos, según especificado por GL_TRIANGLES. Este método dibujará partiendo desde el elemento 0 del arreglo de datos entregado y no terminará hasta dibujar `self.model.size` elementos. 
 
 ## Movimientos de cámara
 
