@@ -11,6 +11,32 @@ Esta aplicación tendrá sólo un objetivo: dibujar en pantalla un cubo que pued
 
 ## Iniciando la ventana
 
+Por fines pedagógicos vamos a forzar el patrón de diseño **Modelo-Vista-Controlador** y haremos claro su uso en el ciclo principal de la aplicación en las etapas de **inicialización**, **actualización** y **cierre**.
+
+```
+iniciar_Modelo()
+iniciar_Vista()
+iniciar_Controlador()
+
+run = True
+while run:
+    actualizar_Modelo()
+    actualizar_Vista()
+    actualizar_Controlador()
+
+    run = chequear_cierre()
+
+cerrar_Modelo()
+cerrar_Vista()
+cerrar_Controlador()
+```
+
+Vamos a ver en detalle cada una de estas etapas e implementar lo necesario para hacerlas funcionar.
+
+### Inicialización
+### Actualización
+### Cierre
+
 ## Iniciando OpenGL
 
 ## Usando GLSL
