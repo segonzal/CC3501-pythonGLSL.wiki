@@ -181,6 +181,31 @@ El reshape está finalizado, sólo es necesario hacer el llamado cada vez que ca
 
 ## Usando GLSL
 
+Vamos a construir unos Shader muy básicos. Explicaremos las diferencias entre Vertex y Fragment Shader y los diferentes tipos de variables: `uniforms`, `varyings` y `attributes`.
+
+Para Python es necesario entregarle un String con nuestros shaders, por simplicidad y facilidad para organizarlos, dejaremos los Shaders en archivos aparte. Los shaders no requieren un archivo especial. Trabajaremos con archivos de texto que terminan en `.fs` para el Fragment Shader y `.vs` para el Vertex Shader, pero esta es sólo una convención propia.
+
+### Vertex y Fragment
+
+Reduciendo los conceptos a su fundamento, los Vertex Shader permiten modificar las propiedades de los vértices y los Fragment de los píxeles o colores.
+
+Esta rudimentaria (y un poco equivocada) explicación nos sirve para entender donde modificar para hacer los cambios que buscamos.
+
+Por ejemplo, si queremos que los colores cambien en el tiempo deberíamos modificar el Fragment Shader. Y si quisieramos desplazar los vértices en un factor deberíamos trabajar sobre el Vertex Shader.
+¿Y si quisieramos hacer brillos y sombras? Necesitamos saber dónde estan los vértices y afectar el color. Es un trabajo conjunto entre ambos Shaders.
+
+Previamente dijimos que el Fragment Shader trabaja sobre píxeles. Esto no es del todo cierto. Realmente trabaja sobre fragmentos. Tomemos un triángulo de nuestro modelo y dividámoslo en muchos pequeños trozos. Cada trozo es un fragmento que debe tener un color. El FS trabaja sobre estos elementos.
+
+### Uniforms, Varyings y Attributes
+
+Cada shader es un programa en sí mismo que la tarjeta gráfica ejecuta en paralelo para cada vértice o fragmento de nuestra escena. Como tal necesitamos una forma que estos programas obtengan sus datos desde el programa principal, nuestra aplicación.
+
+Existen tres tipos de datos que se diferencian en su uso.
+
+* **Uniforms**: Son variables que se entregan tanto al VS y FS, son exactamente los mismos valores para cada vértice y fragmento tratado. Podemos considerarlos constantes, pero nuestro programa proncipal puede cambiar sus valores entre llamados.
+* **Attributes**: Son variables que sólo puede utilizar el Vertex Shader. Para el programa principal suelen ser listas de elementos. En la tarjeta gráfica cada vértice recibe uno de estos elementos, es decir si somos el vértice `i`, recibiremos todos los atributos `i`.
+* **Varying**: Estas variables son especiales, sirven para sacar valores del Vertex Shader y enviarselos al Fragment Shader. Por ejemplo, supongamos que recibimos una posición como attribute en el VS y queremos que el FS la utilice, ¡se lo entregamos como un varying!
+
 ## Compilando y usando Shaders
 
 ## Movimientos de cámara
