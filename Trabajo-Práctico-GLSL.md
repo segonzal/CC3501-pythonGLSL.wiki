@@ -33,21 +33,83 @@ cerrar_Controlador()
 
 Vamos a ver en detalle cada una de estas etapas e implementar lo necesario para hacerlas funcionar.
 
-### Inicialización
-***
+> **Nota**: Python nos permite relajarnos con el cierre. No es necesario que nosotros nos preocupemos por liberar recursos ya que generalmente Python lo hará por nosotros.
 
-El ciclo principal es el corazón de nuestra aplicación, pero antes de empezar de trabajar con el MVC debemos prepararlos para operar. Esto ocurre en la fase de inicialización, cargaremos aquellas librerías que lo necesiten y los assets que usaremos.
+### Modelo
 
-**Modelo**
+En esta etapa no vamos a usar el modelo. Dejaremos declarados los metodos listos para implementarlos en el futuro.
 
-**Vista**
+```Python
+class Model:
+    def __init__(self):
+        pass
 
-**Controlador**
+    def update(self):
+        pass
 
-### Actualización
-***
-### Cierre
-***
+    def close(self):
+        pass
+```
+
+### Vista
+
+Crear una ventana sin una librería es un trabajo pesado. ¡Por suerte tenemos **pygame**!
+
+Todo lo que necesitamos hacer es pedir a pygame crear una ventana dándole como parámetros el alto y ancho objetivos. Vamos a trabajar con **OpenGL** y debemos hacerselo saber a pygame, esto se logra agregando la flag OPENGL. Además de esta flag vamos a incluir la flag DOUBLEBUF (buffer doble).
+
+Un Double Buffer consiste en dos 'ventanas'. Una ventana está oculta y la usaremos para dibujar sobre ella. La segunda ventana es la que el usuario ve en pantalla. Cada vez que llamamos a `pygame.display.flip` estas ventanas se intercambian.
+
+```Python
+class View:
+    def __init__(self,width,height):
+        self.screen = pygame.display.set_mode((width,height),OPENGL | DOUBLEBUF)
+
+    def update(self):
+        pygame.display.flip()
+
+    def close(self):
+        pass
+```
+
+### Controlador
+
+Inicializamos el controlador y de paso iniciamos pygame. Sabemos que Vista también hace uso de pygame, así que debemos iniciar Controlador antes de llamar a Vista.
+
+```Python
+class Controller:
+    def __init__(self):
+        pygame.init()
+        self.close_requested = False
+```
+
+Agregamos una variable que nos indicará si el usuario pidió cerrar la ventana.
+
+Al actualizar el Controlador revisaremos los eventos de pygame en busca del input del usuario. Para iniciar veremos si el botón de cierre fue clickeado o si se soltó la tecla ESCAPE.
+
+```Python
+    def update(self):
+        for event in pygame.event.get():
+            if event.type == QUIT:
+                self.close_requested = True
+            if event.type == KEYUP:
+                if event.key == K_ESCAPE:
+                    self.close_requested = True
+```
+
+Este método es llamado para cerrar pygame, liberando los recursos solicitados por Controlador. Una vez que termina de cerrar lo solicitado la aplicación se cierra. Hay que notar que la llamada `sys.exit` cerrará automáticamente la aplicación, deberiamos asegurarnos que esta sea la última llamada del programa completo.
+
+```Python
+    def close(self):
+        pygame.quit()
+        sys.exit()
+```
+
+Este método permitirá al ciclo principal determinar cuando el usuario ha solicitado el cierre de la aplicación.
+
+```Python
+    def check_close(self):
+        return not self.close_requested
+```
 
 ## Iniciando OpenGL
 
