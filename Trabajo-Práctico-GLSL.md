@@ -256,6 +256,62 @@ De trabajar con la última versión de OpenGL o WebGL debemos pasar estas matric
 
 ### Fragment Shader
 
+Nuevamente incluimos la versión de OpenGL.
+
+```C
+#version 120
+```
+
+Agregamos los varyings que esta vez son la entrada a nuestro shader. Son los valores dados por el vertex e interpolados para cada fragment.
+
+```C
+varying vec4 myColor;
+varying vec3 myNormal;
+varying vec3 myPosition;
+```
+
+Agregamos los uniforms. Notar que `lightCol` no fue nombrada en el VS. Como el VS no la utiliza es descartada por este. En el FS si la usaremos y se conserva.
+
+```C
+uniform vec3 lightPos;
+uniform vec3 lightCol;
+```
+
+El main del FS. Es acá en donde trabajamos la lógica del sombreado que buscamos conseguir.
+
+```C
+void main(){
+	float d = max(dot(myNormal,normalize(lightPos-myPosition)),0.0);
+	float blend = 0.5;
+	vec3 color = blend*(lightCol*d) + (1-blend)*myColor.rgb;
+	gl_FragColor = vec4(color,myColor.a);
+}
+```
+
+El resultado buscado es que el objeto esté más iluminado por las caras que ven directamente la luz y aquellas que no la ven estén oscurecidas.
+
+* Para conseguirlo calcularemos la dirección desde el fragmento a la luz: `normalize(lightPos-myPosition))`.
+* Luego calcularemos el producto punto con la normal del fragmento: `dot(myNormal, ... )`
+* Si este resultado es negativo, entonces la luz está por el otro lado de nuestra cara, por lo tanto el efecto de la luz debe ser mínimo: `max( ..., 0.0);`
+
+El producto punto está directamente relacionado con el coseno. Usarlo nos dará un factor para determinar la inclinación relativa entre los vectores y así ponderar la contribución de la luz al color del objeto.
+
+La salida del fragment es el color `gl_FragColor`. Es un vector de 4 componentes para Rojo, Verde, Azul y la transparencia o alfa.
+
+### Nota para las versiones modernas de OpenGL
+
+En las versiones más modernas de OpenGL los atributes y varying fueron renombrados por `in` y `out`. Además de incluir un cualificador `layout` que es usado para hacer el link con las aplicaciones.
+
+Para reemplazar los atributos del Vertex Shader deberíamos escribir:
+
+```C
+layout(location = 0) in vec3 position;
+layout(location = 1) in vec4 color;
+layout(location = 2) in vec3 normal;
+```
+
+Usando los indices dados por `location` en nuestra aplicación.
+
 ## Compilando y usando Shaders
 
 ## Movimientos de cámara
