@@ -368,47 +368,51 @@ while run:
     # ...
 ```
 
-¿Qué cosas son relevantes en el modelo? En nuestro caso sólo dibujaremos una colección de vértices que se unen para formar un triángulo. Por los shaders que escribimos sabemos que al menos necesitamos una posición, una normal y un color para cada vértice.
+¿Qué cosas son relevantes en el modelo? En nuestro caso sólo dibujaremos una colección de vértices que se unen para formar un triángulo. Por los shaders que escribimos sabemos que al menos necesitamos una posición, una normal y un color para cada vértice. En el modelo guardaremos un arreglo intercalado con todo lo necesario para dibujar. Además necesitamos saber el tamaño de este arreglo y el tamaño de los vectores posición, color y normal.
 
 ```Python
 class Model:
-    def __init__(self,generator):
-        self.positions = None
-        self.normals = None
-        self.colors = None
+    def __init__(self,figure):
+        self.array = None
         self.size = 0
-        self.generator = generator
+        self.att_sz = (0,0,0)
+        self.figure = figure
+        self.has_changed = True
 ```
 
-Además estableceremos un objeto generador. Es este objeto el que creará las posiciones, normales y colores para ser usados. Si trabajamos de esta forma, lo único que necesitamos para dibujar un nuevo modelo es cambiar el generador por uno compatible.
+Además estableceremos un objeto `figure`. Es este objeto el que tiene los datos sobre posiciones, normales y colores para ser usados. Si trabajamos de esta forma, lo único que necesitamos para dibujar un nuevo modelo es cambiar la figura por una compatible.
 
 ```Python
 def update(self):
-        if self.generator.has_changed():
-            self.generator.generate(self)
+    if self.has_changed:
+        self.size = self.figure.size
+        (psz,csz,nsz) = self.att_sz = self.figure.att_sz
+
+        array = np.zeros(self.size, [
+            ("position", np.float32, psz),
+            ("color", np.float32, csz),
+            ("normal", np.float32, nsz)])
+        array["position"]= self.figure.position
+        array["color"] = self.figure.color
+        array["normal"] = self.figure.normal
+        self.array = array
 ```
 
-Nuestro generador tiene nos permite saber si ha cambiado. Inicialmente `has_changed` regresará `True` permitiendo al generador actualizar las posiciones, normales y colores del modelo. Si creásemos animaciones, `has_changed` debería regresar `True` cada vez que los vértices son actualizados de posición.
+Cargaremos los datos en el arreglo sólo cuando el modelo cambie, por ejemplo si quisiésemos colocar animaciones. Inicialmente `has_changed` será `True` permitiendo actualizar el arreglo con el contenido de `figure`
 
-En Java esto podría ser una clase abstracta. Como estamos en Python enunciaremos la firma de los objetos generadores.
+En C esto podría ser una estructura. Como estamos en Python crearemos una clase que contenga lo necesario.
 
 ```Python
-class Generador:
-    def __init__(self,args):
-        # ...
-        self.changed = True
-
-    def has_changed(self):
-        return self.changed
-
-    def generate(self,model):
-        # ...
-        self.changed = False
+class Triangle:
+    def __init__(self,...):
+        self.position = # una lista de posiciones
+        self.color = # una lista de colores
+        self.normal = # una lista de normales
+        self.size = # el tamaño de las listas
+        self.att_sz = #tamaño del vector  (position,color,normal)
 ```
 
-Dejaremos las implementaciones de nuestros generadores para el final. Ahora veremos como la vista puede dibujar el modelo.
-
-### Dibujando el modelo
+### Iniciando las ubicaciones (locations)
 
 Debemos configurar nuestra vista para que pueda acceder a las variables de los shaders. Cada `uniform` y `attribute` tiene un índice o `location`. Debemos conocer este número en nuestra aplicación para enviarle datos al shader.
 
@@ -474,6 +478,95 @@ Estas funciones de `Shader.py` le entregan el location correspondiente a los mé
 
 En medio se encuentra la llamada a `glDrawArrays` el cual dibuja usando triángulos, según especificado por GL_TRIANGLES. Este método dibujará partiendo desde el elemento 0 del arreglo de datos entregado y no terminará hasta dibujar `self.model.size` elementos. 
 
+### Dibujando el modelo
+
+Tenemos los datos del triángulo en `figure`. Como inicialmente `has_changed` es verdadero, sabemos por `Model.update` que modelo contiene los datos necesarios.
+
+Pero OpenGL aún no recibe esos datos. Nos aseguraremos que Vista sepa que el modelo está listo para ser dibujado. Para esto usaremos `has_changed` al inicio de la sección de dibujo, antes de los uniform es un buen lugar.
+
+```Python
+if self.model.has_changed:
+    self.shader_program.bindBuffer(self.buffer,self.model)
+    self.model.has_changed = False
+```
+
+Recordar cambiar `has_changed` una vez que los datos fueron adquiridos por OpenGL.
+
+Para cargar los datos necesitamos reservar un buffer de datos a la tarjeta gráfica. esto se consigue haciendo una llamada a `self.buffer = glGenBuffers(1)`. Guardaremos este buffer en `View`.
+
+Nuestro Shader tiene información sobre los atributos y el modelo tiene los datos. Dejaremos que Shader realice la carga a OpenGL entregándole como argumento el buffer.
+
+```Python
+def bindBuffer(self,buffer,model):
+    glBindBuffer(GL_ARRAY_BUFFER, buffer)
+    glBufferData(GL_ARRAY_BUFFER, model.array, GL_STATIC_DRAW)
+    (psz,csz,nsz) = model.att_sz
+    
+    stride = 4 * (psz+csz+nsz)
+    offset = 0
+    setAttribute(self.attribute_location["position"], psz, GL_FLOAT, False, stride, offset)
+    offset = 4*psz
+    setAttribute(self.attribute_location["color"], csz, GL_FLOAT, False, stride, offset)
+    offset = 4*(psz+csz)
+    setAttribute(self.attribute_location["normal"], nsz, GL_FLOAT, False, stride, offset)
+```
+
+Las primeras lineas del método señala que buffer será cargado con datos y la segunda indica la fuente de datos. Lo único que falta es entregarle a la tarjeta gráfica la información necesaria para distinguir entre position, color y normal.
+
+El arreglo entregado tiene la siguiente estructura:
+
+> [ position.x ,position.y, position.z, color.r, color.g, color.b, color.a, normal.x, normal.y, normal.z, position.x, ... ]
+
+Para diferenciar entre atributos usamos `setAttribute`:
+* `location` del atributo.
+* Número de elementos en el vector. (`position` es de 3, `color` es de 4)
+* Tipo del elemento. en nuestro caso todos son FLOAT.
+* _normalized_ Si es verdadero el vector es normalizado.
+* STRIDE en bytes.
+* OFFSET en bytes.
+
+OFFSET y STRIDE son los argumentos más importantes. Ambos trabajan con bytes y como son de tipo FLOAT multiplicaremos por 4 ya que los FLOAT se representan usando 4 bytes.
+
+OFFSET es la distancia desde el inicio del arreglo al primer elemento de dicho atributo en número de bytes. La posición comienza en el índice 0, color en el 3 y normal en el 7. Esto coincide con los tamaños de los vectores anteriores:
+
+* `position` no tiene vectores antes: 0*4
+* `color` tiene a `position` un vector de tamaño 3: 3*4
+* `normal` tiene a `position` y `color` de tamaños 3 y 4: (3+4)*4
+
+STRIDE es la distancia en bytes entre dos elementos del mismo tipo. El primer elemento de position está a 40 bytes ([3+4+3]*4) del siguiente position. Esto es igual para todos los otros elementos.
+
+`setAttribrute` hace un wrap (cubre) un método de OpenGL `glVertexAttribPointer`.
+Antes de llamar al método debemos activar el atributo, y lo desactivamos luego de usarlo.
+Además solicita que offset sea entregado como un puntero de C.
+
+```Python
+glEnableVertexAttribArray(loc)
+glVertexAttribPointer(loc, _size, _type, normalized, stride, ctypes.c_void_p(offset))
+glDisableVertexAttribArray(loc)
+```
+
+Ya tenemos todo lo necesario implementado, sólo falta agregar una figura de triangulo al modelo.
+
+```Python
+m = Model( Triangle((5,5,-15),(-5,-5,-15),(5,-5,-15)) )
+```
+
 ## Movimientos de cámara
 
+Por fin vemos algo en la pantalla. Trataremos de que se mueva usando transformaciones lineales.
+
+De estar trabajando con las últimas versiones de OpenGL debemos crear todas las operaciones de transformaciones lineales y multiplicarlas correctamente con MODELVIEW.
+
+Por la versión de OpenGL que usamos podemos usar las transformaciones de OpenGL, las cuales aplicaremos antes de dibujar.
+
+```Python
+self.angle += 0.0001*dt*360
+
+glTranslate(0,0,-20)
+glRotate(-self.angle,1,0.5,1)
+```
+
+El `dt` es el tiempo entre ciclos de actualización. El controlador calcula el tiempo en milisegundos entre dos llamados a update y vista y modelo lo reciben como argumentos de sus métodos update.
+
 ## Dibujando un cubo
+
