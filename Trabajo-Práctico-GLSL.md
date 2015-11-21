@@ -61,8 +61,9 @@ Un Double Buffer consiste en dos 'ventanas'. Una ventana está oculta y la usare
 
 ```Python
 class View:
-    def __init__(self,width,height):
+    def __init__(self,(width,height),(fovy,near,far)):
         self.screen = pygame.display.set_mode((width,height),OPENGL | DOUBLEBUF)
+        self.fovy_near_far = (fovy,near,far)
 
     def update(self):
         pygame.display.flip()
@@ -112,6 +113,39 @@ Este método permitirá al ciclo principal determinar cuando el usuario ha solic
 ```
 
 ## Iniciando OpenGL
+
+Antes que nada setearemos un color de fondo. Este color es usado para borrar cualquier dibujo que quede en la ventana de los ciclos anteriores.
+
+A continuación configuraremos OpenGL. Ya que no hemos dibujado nada no lograremos percibir sus efectos.
+
+```Python
+glEnable(GL_CULL_FACE)
+glCullFace(GL_BACK)
+glEnable(GL_DEPTH_TEST)
+glDepthFunc(GL_LEQUAL)
+```
+
+Repasaremos uno a uno estas llamadas a OpenGL.
+
+* `glEnable(GL_CULL_FACE)` Activa la selección de caras.
+* `glCullFace(GL_BACK)` Seleccionamos la cara trasera (sentido del reloj) para eliminar.
+* `glEnable(GL_DEPTH_TEST)` Activa el test de profundidad.
+* `glDepthFunc(GL_LEQUAL)` El test de profundidad usado es menor o igual.
+
+La selección de caras nos permite reducir el número de elementos en la vista. En figuras cerradas como un cubo no nos sirven las caras internas.
+
+El test de profundidad nos permite determinar que punto está más cerca de la cámara. De no señalarlo los elementos se dibujarían en el orden en que OpenGL los recibe.
+
+Si ya tenemos un punto guardado para ser dibujado y queremos saber si otro punto está antes o después del guardado hacemos la prueba. El test GL_LEQUAL deja pasar los puntos si su valor de profundidad es menor o igual al valor almacenado.
+
+```Python
+print 'OpenGL version: %s' % (glGetString(GL_VERSION))
+print 'GLSL version: %s' % (glGetString(GL_SHADING_LANGUAGE_VERSION))
+```
+
+Estas dos lineas nos permitirán conocer las versiones de OpenGL y GLSL. En caso de error en los Shaders nos será muy útil tener esta información. Los Shaders son muy sensibles a las versiones.
+
+
 
 ## Usando GLSL
 
