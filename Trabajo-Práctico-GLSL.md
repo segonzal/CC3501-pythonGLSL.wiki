@@ -34,8 +34,20 @@ cerrar_Controlador()
 Vamos a ver en detalle cada una de estas etapas e implementar lo necesario para hacerlas funcionar.
 
 ### Inicialización
+***
+
+El ciclo principal es el corazón de nuestra aplicación, pero antes de empezar de trabajar con el MVC debemos prepararlos para operar. Esto ocurre en la fase de inicialización, cargaremos aquellas librerías que lo necesiten y los assets que usaremos.
+
+**Modelo**
+
+**Vista**
+
+**Controlador**
+
 ### Actualización
+***
 ### Cierre
+***
 
 ## Iniciando OpenGL
 
