@@ -314,6 +314,44 @@ Usando los indices dados por `location` en nuestra aplicación.
 
 ## Compilando y usando Shaders
 
+Ya tenemos construidos nuestros shaders. Pero necesitamos que nuestra aplicación los use. Para ello primero debemos compilar los shaders, generar el programa y dárselo a la ventana para que lo use.
+
+Dejaremos la compilación y la asociación con la ventana en la fase de configuración, justo después de terminar la inicialización del MVC y OpenGL.
+
+```Python
+# Creamos el Shader y se lo entregamos a la vista
+shader_program = Shader("basic_shader")
+shader_program.compile()
+v.useShader(shader_program)
+```
+
+Nuestro `shader_program` es un objeto que tendrá almacenados los códigos de los shaders y el programa en si. Los códigos los leeremos de los archivos y los guardaremos como un único string por shader. El programa es el resultado de la compilación de los shaders y es lo que se ejecuta en durante el pipeline de renderizado.
+
+### Compilación
+
+Los shaders son programas que corren en la tarjeta gráfica y deben ser compilados antes de ser usados. La compilación "traduce" de GLSL, un lenguaje comprensible por humanos a un lenguaje que entienda la tarjeta gráfica.
+
+La creación del programa es una fórmula, a continuación los pasos a seguir.
+
+* Se pide espacio a la CPU para crear un programa.
+* Se crean los shaders. El fragment y vertex shader se crean a partir del código entregado.
+  * Reservamos espacio para el shader.
+  * Indicamos su código fuente.
+  * Compilamos el shader.
+  * Chequeamos errores.
+* Establecemos una asociación entre el programa y el vertex y fragment shader.
+* Chequeamos errores.
+* Desasociamos el programa y los vertex y fragment shaders, luego los borramos.
+
+> En el último paso estamos borrando los objetos en nuestra aplicación. El programa ya fue creado con éxito.
+
+### Usando el shader
+
+Nuestra vista tendrá una referencia directa al shader, de forma que pueda usarlo para renderizar.
+Para que nuestra aplicación seleccione nuestro shader debe hacer un llamado a `glUseProgram`.
+
+El último cambio que vimos en nuestra ventana fue cuando agregamos el color de fondo. Comenzaremos dibujando un triángulo.
+
 ## Movimientos de cámara
 
 ## Dibujando un cubo
