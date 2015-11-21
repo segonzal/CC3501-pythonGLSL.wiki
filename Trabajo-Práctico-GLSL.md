@@ -350,7 +350,33 @@ La creación del programa es una fórmula, a continuación los pasos a seguir.
 Nuestra vista tendrá una referencia directa al shader, de forma que pueda usarlo para renderizar.
 Para que nuestra aplicación seleccione nuestro shader debe hacer un llamado a `glUseProgram`.
 
-El último cambio que vimos en nuestra ventana fue cuando agregamos el color de fondo. Comenzaremos dibujando un triángulo.
+El último cambio que vimos en nuestra ventana fue cuando agregamos el color de fondo Es hora de mostrar algo interesante en pantalla. Comenzaremos dibujando un triángulo.
+
+¿Qué cosas son relevantes en el modelo? En nuestro caso sólo dibujaremos una colección de vértices que se unen para formar un triángulo. Por los shaders que escribimos sabemos que al menos necesitamos una posición, una normal y un color para cada vértice.
+
+```Python
+class Model:
+    def __init__(self,generator):
+        self.positions = None
+        self.normals = None
+        self.colors = None
+        self.size = 0
+        self.generator = generator
+```
+
+Además estableceremos un objeto generador. Es este objeto el que creará las posiciones, normales y colores para ser usados. Si trabajamos de esta forma, lo único que necesitamos para dibujar un nuevo modelo es cambiar el generador por uno compatible.
+
+```Python
+def update(self):
+        if self.generator.has_changed():
+            self.generator.generate(self)
+```
+
+Nuestro generador tiene nos permite saber si ha cambiado. Inicialmente `has_changed` regresará `True` permitiendo al generador actualizar las posiciones, normales y colores del modelo. Si creásemos animaciones, `has_changed` debería regresar `True` cada vez que los vértices son actualizados de posición.
+
+Dejaremos nuestro generador para el final. Ahora veremos como la vista puede dibujar el modelo.
+
+### Dibujando el modelo
 
 ## Movimientos de cámara
 
