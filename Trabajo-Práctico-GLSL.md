@@ -2,7 +2,7 @@
 
 Esta aplicación tendrá sólo un objetivo: dibujar en pantalla un cubo que puede ser rotado.
 
-1. Iniciaremos implementando la ventana, que aparesca al iniciar nuestra aplicación y que podamos cerrarla.
+1. Iniciaremos implementando la ventana, que aparezca al iniciar nuestra aplicación y que podamos cerrarla.
 2. Agregaremos el soporte para OpenGL y lo usaremos para asignar un color de fondo.
 3. Escribiremos un Shader sencillo en GLSL
 4. Compilaremos y haremos uso de Shaders para dibujar un triángulo.
@@ -37,7 +37,7 @@ Vamos a ver en detalle cada una de estas etapas e implementar lo necesario para 
 
 ### Modelo
 
-En esta etapa no vamos a usar el modelo. Dejaremos declarados los metodos listos para implementarlos en el futuro.
+En esta etapa no vamos a usar el modelo. Dejaremos declarados los métodos listos para implementarlos en el futuro.
 
 ```Python
 class Model:
@@ -55,7 +55,7 @@ class Model:
 
 Crear una ventana sin una librería es un trabajo pesado. ¡Por suerte tenemos **pygame**!
 
-Todo lo que necesitamos hacer es pedir a pygame crear una ventana dándole como parámetros el alto y ancho objetivos. Vamos a trabajar con **OpenGL** y debemos hacerselo saber a pygame, esto se logra agregando la flag OPENGL. Además de esta flag vamos a incluir la flag DOUBLEBUF (buffer doble).
+Todo lo que necesitamos hacer es pedir a pygame crear una ventana dándole como parámetros el alto y ancho objetivos. Vamos a trabajar con **OpenGL** y debemos hacérselo saber a pygame, esto se logra agregando la flag OPENGL. Además de esta flag vamos a incluir la flag DOUBLEBUF (buffer doble).
 
 Un Double Buffer consiste en dos 'ventanas'. Una ventana está oculta y la usaremos para dibujar sobre ella. La segunda ventana es la que el usuario ve en pantalla. Cada vez que llamamos a `pygame.display.flip` estas ventanas se intercambian.
 
@@ -97,7 +97,7 @@ Al actualizar el Controlador revisaremos los eventos de pygame en busca del inpu
                     self.close_requested = True
 ```
 
-Este método es llamado para cerrar pygame, liberando los recursos solicitados por Controlador. Una vez que termina de cerrar lo solicitado la aplicación se cierra. Hay que notar que la llamada `sys.exit` cerrará automáticamente la aplicación, deberiamos asegurarnos que esta sea la última llamada del programa completo.
+Este método es llamado para cerrar pygame, liberando los recursos solicitados por Controlador. Una vez que termina de cerrar lo solicitado la aplicación se cierra. Hay que notar que la llamada `sys.exit` cerrará automáticamente la aplicación, deberíamos asegurarnos que esta sea la última llamada del programa completo.
 
 ```Python
     def close(self):
@@ -191,10 +191,10 @@ Reduciendo los conceptos a su fundamento, los Vertex Shader permiten modificar l
 
 Esta rudimentaria (y un poco equivocada) explicación nos sirve para entender donde modificar para hacer los cambios que buscamos.
 
-Por ejemplo, si queremos que los colores cambien en el tiempo deberíamos modificar el Fragment Shader. Y si quisieramos desplazar los vértices en un factor deberíamos trabajar sobre el Vertex Shader.
-¿Y si quisieramos hacer brillos y sombras? Necesitamos saber dónde estan los vértices y afectar el color. Es un trabajo conjunto entre ambos Shaders.
+Por ejemplo, si buscamos que los colores cambien en el tiempo deberíamos modificar el Fragment Shader. Y si quisiéramos desplazar los vértices en un factor deberíamos trabajar sobre el Vertex Shader.
+¿Y si necesitamos hacer brillos y sombras? Debemos saber dónde están los vértices y afectar el color. Es un trabajo conjunto entre ambos Shaders.
 
-Previamente dijimos que el Fragment Shader trabaja sobre píxeles. Esto no es del todo cierto. Realmente trabaja sobre fragmentos. Tomemos un triángulo de nuestro modelo y dividámoslo en muchos pequeños trozos. Cada trozo es un fragmento que debe tener un color. El FS trabaja sobre estos elementos.
+Previamente enunciamos que el Fragment Shader trabaja sobre píxeles. Esto no es del todo cierto. Realmente trabaja sobre fragmentos. Tomemos un triángulo de nuestro modelo y divididlo en muchos trozos pequeños. Cada trozo es un fragmento que debe tener un color. El FS trabaja sobre estos elementos.
 
 ### Uniforms, Varyings y Attributes
 
@@ -202,9 +202,9 @@ Cada shader es un programa en sí mismo que la tarjeta gráfica ejecuta en paral
 
 Existen tres tipos de datos que se diferencian en su uso.
 
-* **Uniforms**: Son variables que se entregan tanto al VS y FS, son exactamente los mismos valores para cada vértice y fragmento tratado. Podemos considerarlos constantes, pero nuestro programa proncipal puede cambiar sus valores entre llamados.
+* **Uniforms**: Son variables que se entregan tanto al VS y FS, son exactamente los mismos valores para cada vértice y fragmento tratado. Podemos considerarlos constantes, pero nuestro programa principal puede cambiar sus valores entre llamados.
 * **Attributes**: Son variables que sólo puede utilizar el Vertex Shader. Para el programa principal suelen ser listas de elementos. En la tarjeta gráfica cada vértice recibe uno de estos elementos, es decir si somos el vértice `i`, recibiremos todos los atributos `i`.
-* **Varying**: Estas variables son especiales, sirven para sacar valores del Vertex Shader y enviarselos al Fragment Shader. Por ejemplo, supongamos que recibimos una posición como attribute en el VS y queremos que el FS la utilice, ¡se lo entregamos como un varying!
+* **Varying**: Estas variables son especiales, sirven para sacar valores del Vertex Shader y enviárselos al Fragment Shader. Por ejemplo, supongamos que recibimos una posición como attribute en el VS y queremos que el FS la utilice, ¡se lo entregamos como un varying!
 
 ## Compilando y usando Shaders
 
