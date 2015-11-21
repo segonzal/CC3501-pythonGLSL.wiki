@@ -145,7 +145,39 @@ print 'GLSL version: %s' % (glGetString(GL_SHADING_LANGUAGE_VERSION))
 
 Estas dos lineas nos permitirán conocer las versiones de OpenGL y GLSL. En caso de error en los Shaders nos será muy útil tener esta información. Los Shaders son muy sensibles a las versiones.
 
+En caso de que permitamos que la ventana cambie de tamaño debemos actualizar la matriz de proyección.
+Debemos establecer los planos cercano y lejano y establecer el campo visual. Utilizaremos el frustrum de proyección en perspectiva.
 
+> <p><a href="https://commons.wikimedia.org/wiki/File:ViewFrustum.svg#/media/File:ViewFrustum.svg"><img src="https://upload.wikimedia.org/wikipedia/commons/thumb/0/02/ViewFrustum.svg/1200px-ViewFrustum.svg.png" alt="ViewFrustum.svg" height=250px></a><br>"<a href="https://commons.wikimedia.org/wiki/File:ViewFrustum.svg#/media/File:ViewFrustum.svg">ViewFrustum</a>" by <a href="//commons.wikimedia.org/wiki/User:MithrandirMage" title="User:MithrandirMage">MithrandirMage</a> - <span class="int-own-work" lang="en">Own work</span>
+<a href="//commons.wikimedia.org/wiki/File:Inkscape_Logo.svg" title="File:Inkscape Logo.svg"></a>
+This <a href="//en.wikipedia.org/wiki/Vector_images" class="extiw" title="w:Vector images">vector image</a> was created with <a href="//commons.wikimedia.org/wiki/Help:Inkscape" title="Help:Inkscape">Inkscape</a>.. Licensed under <a href="http://creativecommons.org/licenses/by-sa/3.0" title="Creative Commons Attribution-Share Alike 3.0">CC BY-SA 3.0</a> via <a href="https://commons.wikimedia.org/wiki/">Commons</a>.</p>
+
+```Python
+    def reshape(self):
+        (fovy,near,far) = self.fovy_near_far
+        (w,h) = self.screen.get_size()
+        glViewport(0,0,w,h)
+
+        glMatrixMode(GL_PROJECTION)
+        glLoadIdentity()
+        perspectiveGL(fovy,(w*1.0)/h,near,far)
+
+        glMatrixMode(GL_MODELVIEW)
+        glLoadIdentity()
+```
+
+Notemos que usamos llamados a funciones legado de OpenGL. Las últimas versiones de OpenGL y WebGL no traen matrices GL_PROJECTION y GL_MODELVIEW, el usuario tiene el deber de crearlas.
+
+```Python
+def perspectiveGL(fovy, aspect, near, far):
+    fH = math.tan(fovy/360.0) * math.pi * near
+    fW = fH * aspect
+    glFrustum(-fW, fW, -fH, fH, near, far)
+```
+
+Este método establece la matriz de proyección y es un reemplazo a `gluPerspective` eliminando una dependencia.
+
+El reshape está finalizado, sólo es necesario hacer el llamado cada vez que cambie la resolución de la ventana. En nuestro caso el único llamado necesario es al final de la inicialización de OpenGL.
 
 ## Usando GLSL
 
