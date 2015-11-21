@@ -343,7 +343,7 @@ La creación del programa es una fórmula, a continuación los pasos a seguir.
 * Chequeamos errores.
 * Desasociamos el programa y los vertex y fragment shaders, luego los borramos.
 
-> En el último paso estamos borrando los objetos en nuestra aplicación. El programa ya fue creado con éxito.
+> **Nota**: En el último paso estamos borrando los objetos en nuestra aplicación. Es buena práctica eliminarlos ahora que no son necesarios. El programa ya fue creado con éxito y está listo para ser usado por la tarjeta gráfica, borrarlos no lo afectará.
 
 ### Usando el shader
 
