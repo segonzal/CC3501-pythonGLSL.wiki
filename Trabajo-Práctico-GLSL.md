@@ -114,7 +114,7 @@ Este método permitirá al ciclo principal determinar cuando el usuario ha solic
 
 ## Iniciando OpenGL
 
-Antes que nada setearemos un color de fondo. Este color es usado para borrar cualquier dibujo que quede en la ventana de los ciclos anteriores.
+Antes que nada asignaremos un color de fondo con `glClearColor`. Este color es usado para borrar cualquier dibujo que quede en la ventana de los ciclos anteriores.
 
 A continuación configuraremos OpenGL. Ya que no hemos dibujado nada no lograremos percibir sus efectos.
 
@@ -178,6 +178,8 @@ def perspectiveGL(fovy, aspect, near, far):
 Este método establece la matriz de proyección y es un reemplazo a `gluPerspective` eliminando una dependencia.
 
 El reshape está finalizado, sólo es necesario hacer el llamado cada vez que cambie la resolución de la ventana. En nuestro caso el único llamado necesario es al final de la inicialización de OpenGL.
+
+![Sólo vemos el color de fondo en la ventana.](https://github.com/segonzal/CC3501-pythonGLSL/blob/master/wiki_img/trabajopracticoglsl01.png)
 
 ## Usando GLSL
 
@@ -545,11 +547,13 @@ glVertexAttribPointer(loc, _size, _type, normalized, stride, ctypes.c_void_p(off
 glDisableVertexAttribArray(loc)
 ```
 
-Ya tenemos todo lo necesario implementado, sólo falta agregar una figura de triangulo al modelo.
+Ya tenemos todo lo necesario implementado, sólo falta agregar una figura de triángulo al modelo y ejecutar.
 
 ```Python
 m = Model( Triangle((5,5,-15),(-5,-5,-15),(5,-5,-15)) )
 ```
+
+![Configuramos tantas cosas y por fin tenemos un triángulo!](https://github.com/segonzal/CC3501-pythonGLSL/blob/master/wiki_img/trabajopracticoglsl02.png)
 
 ## Movimientos de cámara
 
@@ -621,3 +625,5 @@ Cambiamos la figura dada a nuestro modelo y tenemos nuestro cubo.
 # m = Model(Triangle((5,5,-15),(-5,-5,-15),(5,-5,-15)))
 m = Model(Cube((-5,-5,-5),(5,5,5)))
 ```
+
+![Darnos todo ese trabajo con el triángulo nos permitió hacer el cubo mucho más sencillo.](https://github.com/segonzal/CC3501-pythonGLSL/blob/master/wiki_img/trabajopracticoglsl03.png)
