@@ -570,3 +570,54 @@ El `dt` es el tiempo entre ciclos de actualización. El controlador calcula el t
 
 ## Dibujando un cubo
 
+Tratemos de convertir nuestro triángulo en un cubo. Recibiremos como argumentos los dos vértices diagonalmente opuestos, como vimos en clases es lo único que necesitamos para definir el cubo.
+
+```Python
+class Cube:
+    def __init__(self,a,b):
+        self.position = [
+            (a[0], a[1], a[2]),(a[0], a[1], b[2]),(a[0], b[1], b[2]),
+            (a[0], b[1], b[2]),(a[0], b[1], a[2]),(a[0], a[1], a[2]),
+
+            (b[0], a[1], a[2]),(b[0], b[1], b[2]),(b[0], a[1], b[2]),
+            (b[0], b[1], b[2]),(b[0], a[1], a[2]),(b[0], b[1], a[2]),
+
+            (b[0], a[1], a[2]),(b[0], a[1], b[2]),(a[0], a[1], b[2]),
+            (a[0], a[1], b[2]),(a[0], a[1], a[2]),(b[0], a[1], a[2]),
+
+            (b[0], b[1], a[2]),(a[0], b[1], b[2]),(b[0], b[1], b[2]),
+            (a[0], b[1], b[2]),(b[0], b[1], a[2]),(a[0], b[1], a[2]),
+
+            (a[0], a[1], a[2]),(a[0], b[1], a[2]),(b[0], b[1], a[2]),
+            (b[0], b[1], a[2]),(b[0], a[1], a[2]),(a[0], a[1], a[2]),
+
+            (a[0], a[1], b[2]),(b[0], b[1], b[2]),(a[0], b[1], b[2]),
+            (b[0], b[1], b[2]),(a[0], a[1], b[2]),(b[0], a[1], b[2])]
+        self.color = [(0,0,1,1)]*36
+        self.normal = []
+        self.normal.extend( [(+1.0,  0.0,  0.0)]*6 )
+        self.normal.extend( [(-1.0,  0.0,  0.0)]*6 )
+        self.normal.extend( [( 0.0, +1.0,  0.0)]*6 )
+        self.normal.extend( [( 0.0, -1.0,  0.0)]*6 )
+        self.normal.extend( [( 0.0,  0.0, +1.0)]*6 )
+        self.normal.extend( [( 0.0,  0.0, -1.0)]*6 )
+        self.size = 36
+        self.att_sz = (3,4,3)
+```
+
+La estructura es inmediata. Establecemos un arreglo `position` con todos los vértices, un arreglo `color` con los colores y uno `normal` con las normales. Tenemos el cuidado de que elementos con el mismo índice coincidan con sus valores.
+
+Además agregamos `size` con 36, representado los 36 vértices necesarios para definir el cubo
+> 6 caras.
+> 2 triángulos por cara.
+> 3 vértices por triángulo.
+> 6*2*3 = 36 vértices.
+
+`att_sz` tiene el número de elementos para `position`, `color` y `normal` respectivamente.
+
+Cambiamos la figura dada a nuestro modelo y tenemos nuestro cubo.
+
+```Python
+# m = Model(Triangle((5,5,-15),(-5,-5,-15),(5,-5,-15)))
+m = Model(Cube((-5,-5,-5),(5,5,5)))
+```
