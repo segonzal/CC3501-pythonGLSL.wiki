@@ -611,7 +611,7 @@ Además agregamos `size` con 36, representado los 36 vértices necesarios para d
 > 6 caras.
 > 2 triángulos por cara.
 > 3 vértices por triángulo.
-> 6*2*3 = 36 vértices.
+> 6x2x3 = 36 vértices.
 
 `att_sz` tiene el número de elementos para `position`, `color` y `normal` respectivamente.
 
