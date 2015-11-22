@@ -1,6 +1,8 @@
 # Trabajo Práctico GLSL
 
-Esta aplicación tendrá sólo un objetivo: dibujar en pantalla un cubo que puede ser rotado.
+Esta aplicación tendrá sólo un objetivo: dibujar en pantalla un cubo que rota.
+
+![Est es una foto, pero el cubo rota. Trust me.](https://github.com/segonzal/CC3501-pythonGLSL/blob/master/wiki_img/trabajopracticoglsl03.png)
 
 1. Iniciaremos implementando la ventana, que aparezca al iniciar nuestra aplicación y que podamos cerrarla.
 2. Agregaremos el soporte para OpenGL y lo usaremos para asignar un color de fondo.
