@@ -572,7 +572,9 @@ glTranslate(0,0,-20)
 glRotate(-self.angle,1,0.5,1)
 ```
 
-El `dt` es el tiempo entre ciclos de actualización. El controlador calcula el tiempo en milisegundos entre dos llamados a update y vista y modelo lo reciben como argumentos de sus métodos update.
+El `dt` es el tiempo entre ciclos de actualización. El controlador calcula el tiempo en mili segundos entre dos llamados a update y vista y modelo lo reciben como argumentos de sus métodos update.
+
+Es interesante notar que ambas transformaciones tienen signo negativo. Realmente no movemos la cámara hacia atrás. Movemos todo el mundo hacia adelante y nosotros nos quedamos donde mismo.
 
 ## Dibujando un cubo
 
